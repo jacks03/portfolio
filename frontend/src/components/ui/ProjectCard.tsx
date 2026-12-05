@@ -1,5 +1,5 @@
 
-import { ExternalLink, Github } from "lucide-react";
+import { ExternalLink, FolderGit2 } from "lucide-react";
 
 interface ProjectCardProps {
   title: string;
@@ -20,7 +20,7 @@ export default function ProjectCard({
     <article className="group rounded-2xl border border-white/10 bg-[#0c1422] p-6 transition duration-300 hover:-translate-y-2 hover:border-cyan-400/50">
       <div className="mb-6 flex items-center justify-between">
         <div className="rounded-xl bg-cyan-400/10 p-3">
-          <Github className="text-cyan-400" size={26} />
+          <FolderGit2 className="text-cyan-400" size={26} />
         </div>
 
         <div className="flex gap-3">
@@ -28,7 +28,7 @@ export default function ProjectCard({
             <a href={githubUrl} target="_blank" rel="noreferrer"
               aria-label="Ver código en GitHub"
               className="text-slate-400 hover:text-cyan-400">
-              <Github size={20} />
+              <FolderGit2 size={20} />
             </a>
           )}
 

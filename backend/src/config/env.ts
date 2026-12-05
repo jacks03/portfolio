@@ -23,11 +23,7 @@ const envSchema = z.object({
   .url()
   .startsWith("postgresql://"),
 
-  JWT_SECRET: z
-    .string()
-    .min(32)
-    .default("development-only-secret-change-before-production-123456"),
-
+  JWT_SECRET: z.string().min(32),
   JWT_EXPIRES_IN: z.string().default("15m"),
 
   COOKIE_NAME: z.string().default("portfolio_session"),

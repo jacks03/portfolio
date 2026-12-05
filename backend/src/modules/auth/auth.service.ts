@@ -1,18 +1,8 @@
-
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import { prisma } from "../../config/database.js";
+import { env } from "../../config/env.js";
 import type { LoginInput } from "./auth.schema.js";
-
-const getJwtSecret = (): string => {
-  const secret = process.env.JWT_SECRET;
-
-  if (!secret || secret.length < 32) {
-    throw new Error("JWT_SECRET no está configurado correctamente");
-  }
-
-  return secret;
-};
 
 export const loginUser = async (data: LoginInput) => {
   const user = await prisma.user.findUnique({
@@ -36,10 +26,10 @@ export const loginUser = async (data: LoginInput) => {
 
   const token = jwt.sign(
     { role: user.role },
-    getJwtSecret(),
+    env.JWT_SECRET,
     {
       subject: user.id,
-      expiresIn: "1d",
+      expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
     }
   );
 
