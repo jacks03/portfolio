@@ -1,33 +1,10 @@
 
-import { useEffect, useState } from "react";
 import SectionTitle from "../components/ui/SectionTitle";
 import ProjectCard from "../components/ui/ProjectCard";
-import { getProjects, type Project } from "../services/projects.service";
+import { useProjects } from "../hooks/useProjects";
 
 export default function Projects() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const loadProjects = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const response = await getProjects();
-
-        setProjects(response.data);
-      } catch (err) {
-        console.error("Error al cargar proyectos:", err);
-        setError("No fue posible cargar los proyectos.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProjects();
-  }, []);
+  const { projects, loading, error } = useProjects();
 
   return (
     <section id="projects" className="section-container">
