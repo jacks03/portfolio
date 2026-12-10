@@ -1,27 +1,46 @@
+
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Mail, MapPin, Send } from "lucide-react";
 import SectionTitle from "../components/ui/SectionTitle";
 import { personalInfo } from "../data/portfolio";
+import { sendContactMessage } from "../services/contact.service";
 
 export default function Contact() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
 
- function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const subject = encodeURIComponent(
-      `Contacto desde mi portafolio - ${name}`
-    );
+    try {
+      setLoading(true);
+      setSuccess(null);
+      setError(null);
 
-    const body = encodeURIComponent(
-      `Nombre: ${name}\nCorreo: ${email}\n\nMensaje:\n${message}`
-    );
+      const response = await sendContactMessage({
+        name,
+        email,
+        message,
+      });
 
-    window.location.href =
-      `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
+      setSuccess(response.message);
+
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch {
+      setError(
+        "No se pudo enviar el mensaje. Inténtalo nuevamente."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -37,7 +56,9 @@ export default function Contact() {
           <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#0c1422] p-5">
             <Mail className="text-cyan-400" size={25} />
             <div>
-              <p className="text-sm text-slate-500">Correo electrónico</p>
+              <p className="text-sm text-slate-500">
+                Correo electrónico
+              </p>
               <p className="text-white">{personalInfo.email}</p>
             </div>
           </div>
@@ -45,7 +66,9 @@ export default function Contact() {
           <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#0c1422] p-5">
             <MapPin className="text-cyan-400" size={25} />
             <div>
-              <p className="text-sm text-slate-500">Ubicación</p>
+              <p className="text-sm text-slate-500">
+                Ubicación
+              </p>
               <p className="text-white">{personalInfo.location}</p>
             </div>
           </div>
@@ -56,7 +79,10 @@ export default function Contact() {
           className="space-y-5 rounded-2xl border border-white/10 bg-[#0c1422] p-7"
         >
           <div>
-            <label htmlFor="name" className="mb-2 block text-sm text-slate-300">
+            <label
+              htmlFor="name"
+              className="mb-2 block text-sm text-slate-300"
+            >
               Nombre completo
             </label>
 
@@ -64,16 +90,21 @@ export default function Contact() {
               id="name"
               type="text"
               required
+              minLength={2}
               maxLength={100}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="form-input"
               placeholder="Tu nombre"
+              disabled={loading}
             />
           </div>
 
           <div>
-            <label htmlFor="email" className="mb-2 block text-sm text-slate-300">
+            <label
+              htmlFor="email"
+              className="mb-2 block text-sm text-slate-300"
+            >
               Correo electrónico
             </label>
 
@@ -81,16 +112,20 @@ export default function Contact() {
               id="email"
               type="email"
               required
-              maxLength={254}
+              maxLength={150}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="form-input"
               placeholder="correo@ejemplo.com"
+              disabled={loading}
             />
           </div>
 
           <div>
-            <label htmlFor="message" className="mb-2 block text-sm text-slate-300">
+            <label
+              htmlFor="message"
+              className="mb-2 block text-sm text-slate-300"
+            >
               Mensaje
             </label>
 
@@ -104,14 +139,28 @@ export default function Contact() {
               onChange={(e) => setMessage(e.target.value)}
               className="form-input resize-none"
               placeholder="Cuéntame sobre tu propuesta..."
+              disabled={loading}
             />
           </div>
 
+          {success && (
+            <p className="text-sm text-green-400" role="status">
+              {success}
+            </p>
+          )}
+
+          {error && (
+            <p className="text-sm text-red-400" role="alert">
+              {error}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-6 py-3 font-bold text-slate-950 transition hover:bg-cyan-300"
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-6 py-3 font-bold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Enviar mensaje
+            {loading ? "Enviando..." : "Enviar mensaje"}
             <Send size={18} />
           </button>
         </form>
