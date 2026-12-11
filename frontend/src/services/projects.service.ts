@@ -55,6 +55,12 @@ export const getProjects = async (
   return response.data;
 };
 
+export const getAllProjects = async (): Promise<ProjectsResponse> => {
+  const response = await api.get<ProjectsResponse>("/projects/admin");
+
+  return response.data;
+};
+
 export const createProject = async (
   data: CreateProjectInput
 ): Promise<Project> => {
@@ -65,4 +71,21 @@ export const createProject = async (
   }>("/projects", data);
 
   return response.data.data;
+};
+
+export const updateProject = async (
+  id: string,
+  data: Partial<CreateProjectInput>
+): Promise<Project> => {
+  const response = await api.patch<{
+    success: boolean;
+    message: string;
+    data: Project;
+  }>(`/projects/${id}`, data);
+
+  return response.data.data;
+};
+
+export const deleteProject = async (id: string): Promise<void> => {
+  await api.delete(`/projects/${id}`);
 };

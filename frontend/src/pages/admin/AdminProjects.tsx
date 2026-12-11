@@ -3,19 +3,24 @@ import ProjectForm from "../../components/admin/ProjectForm";
 
 import { Link } from "react-router-dom";
 
-import { getProjects, type Project } from "../../services/projects.service";
+import {
+  getAllProjects,
+  deleteProject,
+  type Project,
+} from "../../services/projects.service";
 
 export default function AdminProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const loadProjects = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await getProjects();
+      const response = await getAllProjects();
       setProjects(response.data);
     } catch {
       setError("No se pudieron cargar los proyectos.");
@@ -23,13 +28,27 @@ export default function AdminProjects() {
       setLoading(false);
     }
   }, []);
-  useEffect(() => {
-  const timer = setTimeout(() => {
-    loadProjects();
-  }, 0);
+  const handleDeleteProject = async (project: Project) => {
+    const confirmed = window.confirm(
+      `¿Estás seguro de eliminar el proyecto "${project.title}"? Esta acción no se puede deshacer.`,
+    );
 
-  return () => clearTimeout(timer);
-}, [loadProjects]);
+    if (!confirmed) return;
+
+    try {
+      await deleteProject(project.id);
+      await loadProjects();
+    } catch {
+      setError("No se pudo eliminar el proyecto.");
+    }
+  };
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadProjects();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadProjects]);
 
   return (
     <main className="min-h-screen bg-[#070b14] px-6 py-10 text-white">
@@ -51,7 +70,10 @@ export default function AdminProjects() {
           </div>
 
           <button
-            onClick={() => setShowForm(true)}
+            onClick={() => {
+              setSelectedProject(null);
+              setShowForm(true);
+            }}
             disabled={showForm}
             className="rounded-lg bg-blue-600 px-5 py-3 font-semibold transition hover:bg-blue-700 disabled:opacity-50"
           >
@@ -62,11 +84,17 @@ export default function AdminProjects() {
         {showForm && (
           <div className="mb-8">
             <ProjectForm
+              key={selectedProject?.id ?? "new-project"}
+              project={selectedProject ?? undefined}
               onSuccess={() => {
                 setShowForm(false);
+                setSelectedProject(null);
                 loadProjects();
               }}
-              onCancel={() => setShowForm(false)}
+              onCancel={() => {
+                setShowForm(false);
+                setSelectedProject(null);
+              }}
             />
           </div>
         )}
@@ -96,6 +124,7 @@ export default function AdminProjects() {
                   <th className="px-6 py-4">Tecnologías</th>
                   <th className="px-6 py-4">Estado</th>
                   <th className="px-6 py-4">Destacado</th>
+                  <th className="px-6 py-4">Acciones</th>
                 </tr>
               </thead>
 
@@ -123,6 +152,27 @@ export default function AdminProjects() {
 
                     <td className="px-6 py-4">
                       {project.featured ? "Sí" : "No"}
+                    </td>
+
+                    <td className="px-6 py-4">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => {
+                            setSelectedProject(project);
+                            setShowForm(true);
+                          }}
+                          className="rounded-lg bg-blue-600/10 px-4 py-2 text-sm font-medium text-blue-400 transition hover:bg-blue-600/20"
+                        >
+                          Editar
+                        </button>
+
+                        <button
+                          onClick={() => handleDeleteProject(project)}
+                          className="rounded-lg bg-red-600/10 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-600/20"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

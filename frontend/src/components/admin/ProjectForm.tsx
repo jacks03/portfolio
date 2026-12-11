@@ -1,31 +1,34 @@
-
 import { useState, type FormEvent } from "react";
 
 import {
   createProject,
+  updateProject,
   type CreateProjectInput,
+  type Project,
 } from "../../services/projects.service";
 
 interface ProjectFormProps {
+  project?: Project;
   onSuccess: () => void;
   onCancel: () => void;
 }
 
 export default function ProjectForm({
+  project,
   onSuccess,
   onCancel,
 }: ProjectFormProps) {
-  const [formData, setFormData] = useState<CreateProjectInput>({
-    title: "",
-    slug: "",
-    description: "",
-    imageUrl: "",
-    githubUrl: "",
-    demoUrl: "",
-    technologies: [],
-    featured: false,
-    published: false,
-  });
+  const [formData, setFormData] = useState<CreateProjectInput>(() => ({
+    title: project?.title ?? "",
+    slug: project?.slug ?? "",
+    description: project?.description ?? "",
+    imageUrl: project?.imageUrl ?? "",
+    githubUrl: project?.githubUrl ?? "",
+    demoUrl: project?.demoUrl ?? "",
+    technologies: project?.technologies ?? [],
+    featured: project?.featured ?? false,
+    published: project?.published ?? false,
+  }));
 
   const [technology, setTechnology] = useState("");
   const [loading, setLoading] = useState(false);
@@ -51,7 +54,7 @@ export default function ProjectForm({
 
     if (
       formData.technologies.some(
-        (item) => item.toLowerCase() === value.toLowerCase()
+        (item) => item.toLowerCase() === value.toLowerCase(),
       )
     ) {
       setError("Esta tecnología ya fue agregada.");
@@ -70,9 +73,7 @@ export default function ProjectForm({
   const removeTechnology = (value: string) => {
     setFormData((previous) => ({
       ...previous,
-      technologies: previous.technologies.filter(
-        (item) => item !== value
-      ),
+      technologies: previous.technologies.filter((item) => item !== value),
     }));
   };
 
@@ -88,28 +89,27 @@ export default function ProjectForm({
     setLoading(true);
 
     try {
-      await createProject({
+      const projectData = {
         ...formData,
         imageUrl: formData.imageUrl?.trim() || null,
         githubUrl: formData.githubUrl?.trim() || null,
         demoUrl: formData.demoUrl?.trim() || null,
-      });
+      };
+
+      if (project) {
+        await updateProject(project.id, projectData);
+      } else {
+        await createProject(projectData);
+      }
 
       onSuccess();
     } catch (err: unknown) {
-      if (
-        typeof err === "object" &&
-        err !== null &&
-        "response" in err
-      ) {
+      if (typeof err === "object" && err !== null && "response" in err) {
         const response = err.response as {
           data?: { message?: string };
         };
 
-        setError(
-          response.data?.message ||
-            "No se pudo crear el proyecto."
-        );
+        setError(response.data?.message || "No se pudo crear el proyecto.");
       } else {
         setError("Ocurrió un error inesperado.");
       }
@@ -335,7 +335,10 @@ export default function ProjectForm({
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+        <p
+          role="alert"
+          className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400"
+        >
           {error}
         </p>
       )}
@@ -355,7 +358,11 @@ export default function ProjectForm({
           disabled={loading}
           className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
         >
-          {loading ? "Guardando..." : "Crear proyecto"}
+          {loading
+  ? "Guardando..."
+  : project
+    ? "Actualizar proyecto"
+    : "Crear proyecto"}
         </button>
       </div>
     </form>
