@@ -4,8 +4,11 @@ import App from "../App";
 import { AuthProvider } from "../contexts/AuthContext";
 import AdminLogin from "../pages/admin/AdminLogin";
 import AdminDashboard from "../pages/admin/AdminDashboard";
-import ProtectedRoute from "../components/admin/ProtectedRoute";
 import AdminProjects from "../pages/admin/AdminProjects";
+import AdminSkills from "../pages/admin/AdminSkills";
+import ProtectedRoute from "../components/admin/ProtectedRoute";
+import AdminCertifications from "../components/admin/AdminCertifications";
+import AdminExperience from "../components/admin/AdminExperience";
 
 export default function AppRouter() {
   return (
@@ -18,16 +21,15 @@ export default function AppRouter() {
           {/* Inicio de sesión administrativo */}
           <Route path="/admin/login" element={<AdminLogin />} />
 
-          {/* Panel de administración */}
+          {/* Rutas protegidas del panel administrativo */}
           <Route element={<ProtectedRoute />}>
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          </Route>
-
-          <Route element={<ProtectedRoute />}>
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-
             <Route path="/admin/projects" element={<AdminProjects />} />
+            <Route path="/admin/skills" element={<AdminSkills />} />
+            <Route path="/admin/certifications" element={<AdminCertifications />} />
+            <Route path="/admin/experience" element={<AdminExperience />} />
           </Route>
+
           {/* Rutas inexistentes */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
