@@ -9,6 +9,7 @@ import AdminSkills from "../pages/admin/AdminSkills";
 import ProtectedRoute from "../components/admin/ProtectedRoute";
 import AdminCertifications from "../components/admin/AdminCertifications";
 import AdminExperience from "../components/admin/AdminExperience";
+import AdminMessages from "../pages/admin/AdminMessages";
 
 export default function AppRouter() {
   return (
@@ -28,6 +29,7 @@ export default function AppRouter() {
             <Route path="/admin/skills" element={<AdminSkills />} />
             <Route path="/admin/certifications" element={<AdminCertifications />} />
             <Route path="/admin/experience" element={<AdminExperience />} />
+            <Route path="/admin/messages" element={<AdminMessages />}/>
           </Route>
 
           {/* Rutas inexistentes */}
