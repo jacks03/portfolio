@@ -6,22 +6,50 @@ export const projectsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 
+
 const projectFields = {
   title: z.string().trim().min(3).max(150),
+
   slug: z
     .string()
     .trim()
     .min(3)
     .max(150)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  description: z.string().trim().min(10),
-  imageUrl: z.string().url().nullable().optional(),
-  githubUrl: z.string().url().nullable().optional(),
-  demoUrl: z.string().url().nullable().optional(),
-  technologies: z.array(z.string().trim().min(1)).default([]),
+
+  description: z.string().trim().min(10).max(5000),
+
+  imageUrl: z
+    .string()
+    .url()
+    .refine((url) => /^https?:\/\//i.test(url))
+    .nullable()
+    .optional(),
+
+  githubUrl: z
+    .string()
+    .url()
+    .refine((url) => /^https?:\/\//i.test(url))
+    .nullable()
+    .optional(),
+
+  demoUrl: z
+    .string()
+    .url()
+    .refine((url) => /^https?:\/\//i.test(url))
+    .nullable()
+    .optional(),
+
+  technologies: z
+    .array(z.string().trim().min(1).max(50))
+    .max(30)
+    .default([]),
+
   featured: z.boolean().default(false),
+
   published: z.boolean().default(false),
 };
+
 
 export const createProjectSchema = z.object(projectFields);
 

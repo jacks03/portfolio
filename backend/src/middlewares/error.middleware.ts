@@ -15,6 +15,11 @@ export function errorMiddleware(
   res: Response,
   _next: NextFunction
 ) {
+  if (res.headersSent) {
+    _next(error);
+    return;
+  }
+
   const isOperational = error instanceof AppError;
 
   const statusCode = isOperational

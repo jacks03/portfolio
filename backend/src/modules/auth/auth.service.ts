@@ -15,23 +15,19 @@ export const loginUser = async (data: LoginInput) => {
     return null;
   }
 
-  const passwordValid = await bcrypt.compare(
-    data.password,
-    user.passwordHash
-  );
+  const passwordValid = await bcrypt.compare(data.password, user.passwordHash);
 
   if (!passwordValid) {
     return null;
   }
 
-  const token = jwt.sign(
-    { role: user.role },
-    env.JWT_SECRET,
-    {
-      subject: user.id,
-      expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
-    }
-  );
+  const token = jwt.sign({ role: user.role }, env.JWT_SECRET, {
+    algorithm: "HS256",
+    subject: user.id,
+    issuer: "kjaris-portfolio-api",
+    audience: "kjaris-portfolio-admin",
+    expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
+  });
 
   return {
     user: {

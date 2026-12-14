@@ -1,6 +1,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import { env } from "./env.js";
+import { logger } from "./logger.js";
 
 export const prisma = new PrismaClient({
   log:
@@ -12,13 +13,17 @@ export const prisma = new PrismaClient({
 export const connectDatabase = async (): Promise<void> => {
   try {
     await prisma.$connect();
-    console.log("PostgreSQL connected successfully");
+    logger.info("PostgreSQL connected successfully");
   } catch (error) {
-    console.error("Database connection error:", error);
+    logger.error(
+      { err: error },
+      "Database connection error"
+    );
     throw error;
   }
 };
 
 export const disconnectDatabase = async (): Promise<void> => {
   await prisma.$disconnect();
+  logger.info("Database disconnected successfully");
 };

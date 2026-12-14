@@ -48,6 +48,20 @@ app.use(
   })
 );
 
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "LOGIN_RATE_LIMIT_EXCEEDED",
+      message: "Demasiados intentos de inicio de sesión. Intenta nuevamente más tarde.",
+    },
+  },
+});
+
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
@@ -84,6 +98,7 @@ app.use("/api/v1/certifications", certificationsRoutes);
 
 app.use("/api/v1/contact", contactRoutes);
 
+app.use("/api/v1/auth/login", loginLimiter);
 app.use("/api/v1/auth", authRoutes);
 
 app.use(notFoundMiddleware);
