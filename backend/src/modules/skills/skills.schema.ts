@@ -12,10 +12,11 @@ const skillFields = {
   position: z.number().int().min(0).default(0),
 };
 
-export const createSkillSchema = z.object(skillFields);
+export const createSkillSchema = z.object(skillFields).strict();
 
 export const updateSkillSchema = z
   .object(skillFields)
+  .strict()
   .partial()
   .refine(
     (data) => Object.keys(data).length > 0,

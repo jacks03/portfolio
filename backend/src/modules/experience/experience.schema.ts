@@ -14,8 +14,10 @@ const experienceFields = {
   positionOrder: z.number().int().min(0).default(0),
 };
 
+
 export const createExperienceSchema = z
   .object(experienceFields)
+  .strict()
   .refine(
     (data) => !data.current || data.endDate == null,
     {
@@ -32,18 +34,13 @@ export const createExperienceSchema = z
   );
 
 export const updateExperienceSchema = z
-  .object({
-    company: z.string().trim().min(2).max(150).optional(),
-    position: z.string().trim().min(2).max(150).optional(),
-    description: z.string().trim().min(10).max(5000).optional(),
-    startDate: z.coerce.date().optional(),
-    endDate: z.coerce.date().nullable().optional(),
-    current: z.boolean().optional(),
-    positionOrder: z.number().int().min(0).optional(),
-  })
+  .object(experienceFields)
+  .strict()
+  .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: "Debes proporcionar al menos un campo para actualizar.",
   });
+
 
 export const experienceIdSchema = z.object({
   id: z.string().uuid(),
