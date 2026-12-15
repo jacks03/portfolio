@@ -1,3 +1,4 @@
+
 import api from "./api";
 
 export interface LoginInput {
@@ -17,7 +18,6 @@ export interface AuthResponse {
   message: string;
   data: {
     user: AuthUser;
-    token: string;
   };
 }
 
@@ -40,4 +40,8 @@ export const getCurrentUser = async (): Promise<AuthUser> => {
   }>("/auth/me");
 
   return response.data.data;
+};
+
+export const logoutUser = async (): Promise<void> => {
+  await api.post("/auth/logout");
 };

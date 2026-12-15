@@ -1,3 +1,4 @@
+
 import type { Request, Response, NextFunction } from "express";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { env } from "../config/env.js";
@@ -7,22 +8,12 @@ export const authenticateToken = (
   res: Response,
   next: NextFunction,
 ): void => {
-  const authHeader = req.headers.authorization;
+  const token = req.cookies?.[env.COOKIE_NAME];
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (!token || typeof token !== "string") {
     res.status(401).json({
       success: false,
       message: "No estás autenticado.",
-    });
-    return;
-  }
-
-  const token = authHeader.split(" ")[1];
-
-  if (!token) {
-    res.status(401).json({
-      success: false,
-      message: "Token no proporcionado.",
     });
     return;
   }
