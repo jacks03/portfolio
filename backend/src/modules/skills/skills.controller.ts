@@ -17,33 +17,7 @@ import {
   deleteSkill as deleteSkillService,
 } from "./skills.service.js";
 
-const handleError = (res: Response, error: unknown): void => {
-  const code =
-    typeof error === "object" && error !== null && "code" in error
-      ? error.code
-      : undefined;
 
-  if (code === "P2002") {
-    res.status(409).json({
-      success: false,
-      message: "Esta habilidad ya existe en esa categoría.",
-    });
-    return;
-  }
-
-  if (code === "P2025") {
-    res.status(404).json({
-      success: false,
-      message: "La habilidad no existe.",
-    });
-    return;
-  }
-
-  res.status(500).json({
-    success: false,
-    message: "Error interno del servidor.",
-  });
-};
 
 // GET /skills
 export const getSkillsController = async (
@@ -64,16 +38,12 @@ export const getSkillsController = async (
     return;
   }
 
-  try {
-    const skills = await getSkills(validation.data);
+  const skills = await getSkills(validation.data);
 
-    res.status(200).json({
-      success: true,
-      data: skills,
-    });
-  } catch (error) {
-    handleError(res, error);
-  }
+  res.status(200).json({
+    success: true,
+    data: skills,
+  });
 };
 
 // GET /skills/admin
@@ -81,16 +51,12 @@ export const getAllSkills = async (
   _req: Request,
   res: Response
 ): Promise<void> => {
-  try {
-    const skills = await getAllSkillsService();
+  const skills = await getAllSkillsService();
 
-    res.status(200).json({
-      success: true,
-      data: skills,
-    });
-  } catch (error) {
-    handleError(res, error);
-  }
+  res.status(200).json({
+    success: true,
+    data: skills,
+  });
 };
 
 // GET /skills/admin/:id
@@ -108,24 +74,20 @@ export const getSkill = async (
     return;
   }
 
-  try {
-    const skill = await getSkillById(validation.data.id);
+  const skill = await getSkillById(validation.data.id);
 
-    if (!skill) {
-      res.status(404).json({
-        success: false,
-        message: "La habilidad no existe.",
-      });
-      return;
-    }
-
-    res.status(200).json({
-      success: true,
-      data: skill,
+  if (!skill) {
+    res.status(404).json({
+      success: false,
+      message: "La habilidad no existe.",
     });
-  } catch (error) {
-    handleError(res, error);
+    return;
   }
+
+  res.status(200).json({
+    success: true,
+    data: skill,
+  });
 };
 
 // POST /skills
@@ -144,17 +106,13 @@ export const createSkill = async (
     return;
   }
 
-  try {
-    const skill = await createSkillService(validation.data);
+  const skill = await createSkillService(validation.data);
 
-    res.status(201).json({
-      success: true,
-      message: "Habilidad creada correctamente.",
-      data: skill,
-    });
-  } catch (error) {
-    handleError(res, error);
-  }
+  res.status(201).json({
+    success: true,
+    message: "Habilidad creada correctamente.",
+    data: skill,
+  });
 };
 
 // PATCH /skills/:id
@@ -181,20 +139,16 @@ export const updateSkill = async (
     return;
   }
 
-  try {
-    const skill = await updateSkillService(
-      paramsValidation.data.id,
-      bodyValidation.data
-    );
+  const skill = await updateSkillService(
+    paramsValidation.data.id,
+    bodyValidation.data
+  );
 
-    res.status(200).json({
-      success: true,
-      message: "Habilidad actualizada correctamente.",
-      data: skill,
-    });
-  } catch (error) {
-    handleError(res, error);
-  }
+  res.status(200).json({
+    success: true,
+    message: "Habilidad actualizada correctamente.",
+    data: skill,
+  });
 };
 
 // DELETE /skills/:id
@@ -212,14 +166,10 @@ export const deleteSkill = async (
     return;
   }
 
-  try {
-    await deleteSkillService(validation.data.id);
+  await deleteSkillService(validation.data.id);
 
-    res.status(200).json({
-      success: true,
-      message: "Habilidad eliminada correctamente.",
-    });
-  } catch (error) {
-    handleError(res, error);
-  }
+  res.status(200).json({
+    success: true,
+    message: "Habilidad eliminada correctamente.",
+  });
 };

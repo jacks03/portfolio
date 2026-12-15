@@ -1,4 +1,3 @@
-
 import type { Request, Response } from "express";
 
 import {
@@ -19,7 +18,7 @@ import {
 // Crear mensaje público
 export const createContact = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   const validation = createContactSchema.safeParse(req.body);
 
@@ -43,7 +42,7 @@ export const createContact = async (
 // Listar mensajes (ADMIN)
 export const getContacts = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   const validation = contactQuerySchema.safeParse(req.query);
 
@@ -67,7 +66,7 @@ export const getContacts = async (
 // Obtener mensaje por ID (ADMIN)
 export const getContactById = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   const validation = contactIdSchema.safeParse(req.params);
 
@@ -98,7 +97,7 @@ export const getContactById = async (
 // Actualizar estado (ADMIN)
 export const updateContactStatus = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   const idValidation = contactIdSchema.safeParse(req.params);
   const bodyValidation = updateContactStatusSchema.safeParse(req.body);
@@ -131,7 +130,7 @@ export const updateContactStatus = async (
 
   const updatedContact = await updateContactMessageStatus(
     idValidation.data.id,
-    bodyValidation.data
+    bodyValidation.data,
   );
 
   res.status(200).json({
@@ -144,7 +143,7 @@ export const updateContactStatus = async (
 // Eliminar mensaje (ADMIN)
 export const deleteContact = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   const validation = contactIdSchema.safeParse(req.params);
 
@@ -158,13 +157,13 @@ export const deleteContact = async (
 
   const contact = await getContactMessageById(validation.data.id);
 
-  if (!contact) {
-    res.status(404).json({
-      success: false,
-      message: "Mensaje no encontrado.",
-    });
-    return;
-  }
+if (!contact) {
+  res.status(404).json({
+    success: false,
+    message: "Mensaje no encontrado.",
+  });
+  return;
+}
 
   await deleteContactMessage(validation.data.id);
 

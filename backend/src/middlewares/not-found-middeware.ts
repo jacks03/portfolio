@@ -9,7 +9,7 @@ export function notFoundMiddleware(
 ) {
   next(
     new AppError(
-      `Ruta no encontrada: ${req.method} ${req.originalUrl}`,
+      `Ruta no encontrada: ${req.method} ${req.path}`,
       404,
       "ROUTE_NOT_FOUND"
     )
