@@ -23,6 +23,9 @@ import { errorMiddleware } from "./middlewares/error.middleware.js";
 
 const app = express();
 
+// Render funciona detrás de un proxy.
+app.set("trust proxy", 1);
+
 app.disable("x-powered-by");
 
 app.use(helmet());
