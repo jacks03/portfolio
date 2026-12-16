@@ -20,6 +20,10 @@ export default function AppRouter() {
           <Route path="/" element={<App />} />
 
           {/* Inicio de sesión administrativo */}
+          <Route
+            path="/admin"
+            element={<Navigate to="/admin/login" replace />}
+          />
           <Route path="/admin/login" element={<AdminLogin />} />
 
           {/* Rutas protegidas del panel administrativo */}
@@ -27,9 +31,12 @@ export default function AppRouter() {
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/projects" element={<AdminProjects />} />
             <Route path="/admin/skills" element={<AdminSkills />} />
-            <Route path="/admin/certifications" element={<AdminCertifications />} />
+            <Route
+              path="/admin/certifications"
+              element={<AdminCertifications />}
+            />
             <Route path="/admin/experience" element={<AdminExperience />} />
-            <Route path="/admin/messages" element={<AdminMessages />}/>
+            <Route path="/admin/messages" element={<AdminMessages />} />
           </Route>
 
           {/* Rutas inexistentes */}

@@ -2,12 +2,13 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { env } from "../config/env.js";
+import { prisma } from "../config/database.js";
 
-export const authenticateToken = (
+export const authenticateToken = async (
   req: Request,
   res: Response,
   next: NextFunction,
-): void => {
+): Promise<void> => {
   const token = req.cookies?.[env.COOKIE_NAME];
 
   if (!token || typeof token !== "string") {
@@ -33,10 +34,27 @@ export const authenticateToken = (
       return;
     }
 
-    res.locals.user = {
-      id: decoded.sub,
-      role: decoded.role,
-    };
+    const user = await prisma.user.findUnique({
+      where: {
+        id: decoded.sub,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+      },
+    });
+
+    if (!user || user.role !== "ADMIN") {
+      res.status(401).json({
+        success: false,
+        message: "Usuario no válido o sin permisos.",
+      });
+      return;
+    }
+
+    res.locals.user = user;
 
     next();
   } catch {
