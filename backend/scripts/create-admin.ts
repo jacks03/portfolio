@@ -12,6 +12,52 @@ const rl = createInterface({
   output: stdout,
 });
 
+const readPassword = (): Promise<string> =>
+  new Promise((resolve, reject) => {
+    if (!stdin.isTTY) {
+      reject(new Error("Se requiere una terminal interactiva."));
+      return;
+    }
+
+    stdout.write("Contraseña: ");
+    stdin.setRawMode(true);
+    stdin.resume();
+
+    let password = "";
+
+    const cleanup = () => {
+      stdin.setRawMode(false);
+      stdin.removeListener("data", onData);
+    };
+
+    const onData = (data: Buffer) => {
+      for (const char of data.toString()) {
+        if (char === "\u0003") {
+          cleanup();
+          stdout.write("\n");
+          reject(new Error("Operación cancelada."));
+          return;
+        }
+
+        if (char === "\r" || char === "\n") {
+          cleanup();
+          stdout.write("\n");
+          resolve(password);
+          return;
+        }
+
+        if (char === "\u007f" || char === "\b") {
+          password = password.slice(0, -1);
+          continue;
+        }
+
+        password += char;
+      }
+    };
+
+    stdin.on("data", onData);
+  });
+
 const createAdmin = async () => {
   try {
     console.log("\n=== CREAR ADMINISTRADOR ===\n");
@@ -21,7 +67,9 @@ const createAdmin = async () => {
       .trim()
       .toLowerCase();
 
-    const password = await rl.question("Contraseña: ");
+    rl.close();
+
+    const password = await readPassword();
 
     if (!name || !email || password.length < 8) {
       throw new Error(
