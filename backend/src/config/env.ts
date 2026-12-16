@@ -85,4 +85,17 @@ if (!parsedEnv.success) {
   process.exit(1);
 }
 
+if (
+  parsedEnv.success &&
+  parsedEnv.data.NODE_ENV === "production" &&
+  !parsedEnv.data.COOKIE_SECURE
+) {
+  console.error(
+    "Error en las variables de entorno:",
+    "COOKIE_SECURE debe ser true en producción."
+  );
+
+  process.exit(1);
+}
+
 export const env = parsedEnv.data;

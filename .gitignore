@@ -1,5 +1,21 @@
+# Dependencias y compilaciones
+node_modules/
+dist/
+
+# Variables de entorno
 .env
 .env.*
 !.env.example
-node_modules/
-dist/
+
+# Logs y cobertura
+*.log
+coverage/
+
+# Archivos locales
+.DS_Store
+Thumbs.db
+*.local
+
+# Editores
+.vscode/
+.idea/

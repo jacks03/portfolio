@@ -1,20 +1,14 @@
-
 import app from "./app.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
-import {
-  connectDatabase,
-  disconnectDatabase,
-} from "./config/database.js";
+import { connectDatabase, disconnectDatabase } from "./config/database.js";
 
 async function startServer() {
   try {
     await connectDatabase();
 
     const server = app.listen(env.PORT, () => {
-      logger.info(
-        `Kjaris Portfolio API ejecutandose en http://localhost:${env.PORT}`
-      );
+      logger.info(`Kjaris Portfolio API ejecutándose en el puerto ${env.PORT}`);
     });
 
     let shuttingDown = false;

@@ -82,6 +82,8 @@ const apiLimiter = rateLimit({
 
 app.use("/api", apiLimiter);
 
+app.use("/api/v1/auth/login", loginLimiter);
+
 app.use("/api", csrfProtection);
 
 app.get("/", (_req, res) => {
@@ -104,7 +106,6 @@ app.use("/api/v1/certifications", certificationsRoutes);
 
 app.use("/api/v1/contact", contactRoutes);
 
-app.use("/api/v1/auth/login", loginLimiter);
 app.use("/api/v1/auth", authRoutes);
 
 app.use(notFoundMiddleware);
