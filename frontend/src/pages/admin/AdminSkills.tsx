@@ -1,6 +1,19 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowLeft,
+  Code2,
+  Layers3,
+  Plus,
+  Pencil,
+  Trash2,
+  Tags,
+  Hash,
+  RefreshCw,
+  AlertCircle,
+  Sparkles,
+} from "lucide-react";
 
 import SkillForm from "../../components/admin/SkillForm";
 
@@ -54,22 +67,52 @@ export default function AdminSkills() {
     return () => clearTimeout(timer);
   }, [loadSkills]);
 
+  const categories = [...new Set(skills.map((skill) => skill.category))];
+
   return (
-    <main className="min-h-screen bg-[#070b14] px-6 py-10 text-white">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <main className="min-h-screen bg-[#070b14] text-white">
+      <header className="sticky top-0 z-30 border-b border-white/5 bg-[#070b14]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+          <Link to="/admin/dashboard" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-400/10">
+              <Code2 size={22} className="text-cyan-400" />
+            </div>
+
+            <div>
+              <p className="font-bold tracking-wide">
+                KJARIS<span className="text-cyan-400">.DEV</span>
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                Panel administrativo
+              </p>
+            </div>
+          </Link>
+
+          <Link
+            to="/admin/dashboard"
+            className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-400 transition hover:border-cyan-400/30 hover:text-cyan-400"
+          >
+            <ArrowLeft size={16} />
+            <span className="hidden sm:inline">Dashboard</span>
+          </Link>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+        <section className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <Link
-              to="/admin/dashboard"
-              className="mb-3 inline-block text-sm text-gray-400 hover:text-white"
-            >
-              ← Volver al dashboard
-            </Link>
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+              <Layers3 size={15} />
+              Gestión de contenido
+            </div>
 
-            <h1 className="text-3xl font-bold">Gestión de habilidades</h1>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Mis habilidades<span className="text-cyan-400">.</span>
+            </h1>
 
-            <p className="mt-2 text-gray-400">
-              Administra las habilidades técnicas de tu portafolio.
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-400">
+              Administra tus tecnologías, herramientas y conocimientos
+              técnicos para mantener actualizado tu perfil profesional.
             </p>
           </div>
 
@@ -79,14 +122,63 @@ export default function AdminSkills() {
               setShowForm(true);
             }}
             disabled={showForm}
-            className="rounded-lg bg-blue-600 px-5 py-3 font-semibold transition hover:bg-blue-700 disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-bold text-[#070b14] transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
+            <Plus size={18} />
             Nueva habilidad
           </button>
-        </header>
+        </section>
+
+        <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="rounded-2xl border border-white/10 bg-[#0d1422] p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-sm text-gray-400">Total habilidades</span>
+              <Code2 size={19} className="text-cyan-400" />
+            </div>
+            <p className="text-3xl font-bold">{skills.length}</p>
+            <p className="mt-1 text-xs text-gray-500">
+              Habilidades registradas
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#0d1422] p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-sm text-gray-400">Categorías</span>
+              <Tags size={19} className="text-violet-400" />
+            </div>
+            <p className="text-3xl font-bold">{categories.length}</p>
+            <p className="mt-1 text-xs text-gray-500">
+              Grupos de conocimientos
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#0d1422] p-5 sm:col-span-2 xl:col-span-1">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-sm text-gray-400">Posición máxima</span>
+              <Hash size={19} className="text-emerald-400" />
+            </div>
+            <p className="text-3xl font-bold">
+              {skills.length > 0
+                ? Math.max(...skills.map((skill) => skill.position))
+                : 0}
+            </p>
+            <p className="mt-1 text-xs text-gray-500">
+              Última posición registrada
+            </p>
+          </div>
+        </section>
 
         {showForm && (
-          <div className="mb-8">
+          <section className="mb-8 rounded-2xl border border-cyan-400/20 bg-[#0d1422] p-5 sm:p-7">
+            <div className="mb-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+                {selectedSkill ? "Editar contenido" : "Nuevo contenido"}
+              </p>
+              <h2 className="mt-2 text-xl font-bold">
+                {selectedSkill ? "Actualizar habilidad" : "Crear habilidad"}
+              </h2>
+            </div>
+
             <SkillForm
               key={selectedSkill?.id ?? "new-skill"}
               skill={selectedSkill ?? undefined}
@@ -100,88 +192,222 @@ export default function AdminSkills() {
                 setSelectedSkill(null);
               }}
             />
-          </div>
-        )}
-
-        {loading && (
-          <p className="text-gray-400">Cargando habilidades...</p>
+          </section>
         )}
 
         {error && (
-          <p role="alert" className="text-red-400">
-            {error}
-          </p>
-        )}
+          <div
+            role="alert"
+            className="mb-6 flex flex-col gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-center gap-3 text-sm text-red-400">
+              <AlertCircle size={19} />
+              {error}
+            </div>
 
-        {!loading && !error && skills.length === 0 && (
-          <div className="rounded-xl border border-white/10 bg-[#111827] p-8 text-center">
-            <p className="text-gray-400">
-              Todavía no hay habilidades registradas.
-            </p>
+            <button
+              onClick={loadSkills}
+              className="flex items-center gap-2 text-sm font-semibold text-red-400 hover:text-red-300"
+            >
+              <RefreshCw size={15} />
+              Reintentar
+            </button>
           </div>
         )}
 
-        {!loading && !error && skills.length > 0 && (
-          <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#111827]">
-            <table className="w-full text-left">
-              <thead className="border-b border-white/10 text-sm text-gray-400">
-                <tr>
-                  <th className="px-6 py-4">Nombre</th>
-                  <th className="px-6 py-4">Categoría</th>
-                  <th className="px-6 py-4">Icono</th>
-                  <th className="px-6 py-4">Posición</th>
-                  <th className="px-6 py-4">Acciones</th>
-                </tr>
-              </thead>
+        <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1422]">
+          <div className="flex flex-col gap-3 border-b border-white/5 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+              <h2 className="font-bold">Listado de habilidades</h2>
+              <p className="mt-1 text-xs text-gray-500">
+                Administra tus conocimientos técnicos.
+              </p>
+            </div>
 
-              <tbody>
+            <button
+              onClick={loadSkills}
+              disabled={loading}
+              aria-label="Actualizar habilidades"
+              className="flex w-fit items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-gray-400 transition hover:border-cyan-400/30 hover:text-cyan-400 disabled:opacity-50"
+            >
+              <RefreshCw
+                size={14}
+                className={loading ? "animate-spin" : ""}
+              />
+              Actualizar
+            </button>
+          </div>
+
+          {loading ? (
+            <div className="flex flex-col items-center justify-center gap-3 px-5 py-16 text-gray-400">
+              <RefreshCw size={25} className="animate-spin text-cyan-400" />
+              <p className="text-sm">Cargando habilidades...</p>
+            </div>
+          ) : !error && skills.length === 0 ? (
+            <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+                <Sparkles size={25} className="text-gray-500" />
+              </div>
+
+              <h3 className="font-semibold">
+                Todavía no hay habilidades
+              </h3>
+
+              <p className="mt-2 max-w-sm text-sm text-gray-500">
+                Agrega tus primeras habilidades para mostrar tus conocimientos
+                técnicos.
+              </p>
+
+              <button
+                onClick={() => {
+                  setSelectedSkill(null);
+                  setShowForm(true);
+                }}
+                className="mt-5 flex items-center gap-2 rounded-lg bg-cyan-400 px-4 py-2.5 text-sm font-bold text-[#070b14] transition hover:bg-cyan-300"
+              >
+                <Plus size={16} />
+                Crear habilidad
+              </button>
+            </div>
+          ) : !error && (
+            <>
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left">
+                  <thead className="border-b border-white/5 bg-white/[0.02] text-xs uppercase tracking-wider text-gray-500">
+                    <tr>
+                      <th className="px-6 py-4 font-semibold">Habilidad</th>
+                      <th className="px-6 py-4 font-semibold">Categoría</th>
+                      <th className="px-6 py-4 font-semibold">Icono</th>
+                      <th className="px-6 py-4 font-semibold">Posición</th>
+                      <th className="px-6 py-4 text-right font-semibold">
+                        Acciones
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-white/5">
+                    {skills.map((skill) => (
+                      <tr
+                        key={skill.id}
+                        className="transition hover:bg-white/[0.02]"
+                      >
+                        <td className="px-6 py-5">
+                          <p className="font-semibold">{skill.name}</p>
+                          <p className="mt-1 text-xs text-gray-500">
+                            ID: {skill.id}
+                          </p>
+                        </td>
+
+                        <td className="px-6 py-5">
+                          <span className="inline-flex items-center rounded-full border border-violet-400/20 bg-violet-400/5 px-2.5 py-1 text-xs font-medium text-violet-300">
+                            {skill.category}
+                          </span>
+                        </td>
+
+                        <td className="px-6 py-5 text-sm text-gray-400">
+                          {skill.icon || "—"}
+                        </td>
+
+                        <td className="px-6 py-5">
+                          <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-2 text-xs font-semibold text-gray-300">
+                            {skill.position}
+                          </span>
+                        </td>
+
+                        <td className="px-6 py-5">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => {
+                                setSelectedSkill(skill);
+                                setShowForm(true);
+                              }}
+                              disabled={showForm}
+                              aria-label={`Editar ${skill.name}`}
+                              className="rounded-lg border border-cyan-400/20 bg-cyan-400/5 p-2 text-cyan-400 transition hover:bg-cyan-400/15 disabled:opacity-40"
+                            >
+                              <Pencil size={16} />
+                            </button>
+
+                            <button
+                              onClick={() => handleDeleteSkill(skill)}
+                              aria-label={`Eliminar ${skill.name}`}
+                              className="rounded-lg border border-red-400/20 bg-red-400/5 p-2 text-red-400 transition hover:bg-red-400/15"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="grid gap-3 p-4 md:hidden">
                 {skills.map((skill) => (
-                  <tr
+                  <article
                     key={skill.id}
-                    className="border-b border-white/5 last:border-0"
+                    className="rounded-xl border border-white/10 bg-white/[0.02] p-4"
                   >
-                    <td className="px-6 py-4 font-medium">
-                      {skill.name}
-                    </td>
-
-                    <td className="px-6 py-4 text-gray-400">
-                      {skill.category}
-                    </td>
-
-                    <td className="px-6 py-4 text-gray-400">
-                      {skill.icon || "—"}
-                    </td>
-
-                    <td className="px-6 py-4">
-                      {skill.position}
-                    </td>
-
-                    <td className="px-6 py-4">
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => {
-                            setSelectedSkill(skill);
-                            setShowForm(true);
-                          }}
-                          className="rounded-lg bg-blue-600/10 px-4 py-2 text-sm font-medium text-blue-400 transition hover:bg-blue-600/20"
-                        >
-                          Editar
-                        </button>
-
-                        <button
-                          onClick={() => handleDeleteSkill(skill)}
-                          className="rounded-lg bg-red-600/10 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-600/20"
-                        >
-                          Eliminar
-                        </button>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="break-words font-semibold">
+                          {skill.name}
+                        </h3>
+                        <p className="mt-1 text-xs text-gray-500">
+                          ID: {skill.id}
+                        </p>
                       </div>
-                    </td>
-                  </tr>
+
+                      <span className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-gray-400">
+                        #{skill.position}
+                      </span>
+                    </div>
+
+                    <div className="my-3 flex flex-wrap items-center gap-2">
+                      <span className="rounded-full border border-violet-400/20 bg-violet-400/5 px-2.5 py-1 text-xs text-violet-300">
+                        {skill.category}
+                      </span>
+
+                      {skill.icon && (
+                        <span className="text-xs text-gray-400">
+                          {skill.icon}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex justify-end gap-2 border-t border-white/5 pt-3">
+                      <button
+                        onClick={() => {
+                          setSelectedSkill(skill);
+                          setShowForm(true);
+                        }}
+                        disabled={showForm}
+                        aria-label={`Editar ${skill.name}`}
+                        className="rounded-lg border border-cyan-400/20 p-2 text-cyan-400 disabled:opacity-40"
+                      >
+                        <Pencil size={16} />
+                      </button>
+
+                      <button
+                        onClick={() => handleDeleteSkill(skill)}
+                        aria-label={`Eliminar ${skill.name}`}
+                        className="rounded-lg border border-red-400/20 p-2 text-red-400"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </article>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              </div>
+            </>
+          )}
+        </section>
+
+        <footer className="mt-8 flex flex-col gap-2 border-t border-white/5 pt-5 text-xs text-gray-600 sm:flex-row sm:items-center sm:justify-between">
+          <p>KJARIS.DEV · Panel administrativo</p>
+          <p>Gestión de habilidades</p>
+        </footer>
       </div>
     </main>
   );
