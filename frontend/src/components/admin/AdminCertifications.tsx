@@ -1,6 +1,19 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowLeft,
+  Award,
+  CalendarDays,
+  ExternalLink,
+  Plus,
+  Pencil,
+  Trash2,
+  RefreshCw,
+  AlertCircle,
+  GraduationCap,
+  Building2,
+} from "lucide-react";
 
 import CertificationForm from "../../components/admin/CertificationForm";
 
@@ -57,41 +70,116 @@ export default function AdminCertifications() {
     return () => clearTimeout(timer);
   }, [loadCertifications]);
 
+  const institutions = new Set(
+    certifications.map((certification) => certification.institution),
+  ).size;
+
+  const withCredential = certifications.filter(
+    (certification) => certification.credentialUrl,
+  ).length;
+
   return (
-    <main className="min-h-screen bg-[#070b14] px-6 py-10 text-white">
+    <main className="min-h-screen bg-[#070b14] px-4 py-8 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+        {/* Header */}
+        <header className="mb-10">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
             <Link
               to="/admin/dashboard"
-              className="mb-3 inline-block text-sm text-gray-400 hover:text-white"
+              className="flex items-center gap-2 text-sm font-semibold tracking-wider text-white transition hover:text-cyan-400"
             >
-              ← Volver al dashboard
+              <span className="text-cyan-400">KJARIS</span>
+              <span className="text-gray-500">.DEV</span>
             </Link>
 
-            <h1 className="text-3xl font-bold">
-              Gestión de certificaciones
-            </h1>
+            <Link
+              to="/admin/dashboard"
+              className="flex items-center gap-2 text-sm text-gray-400 transition hover:text-cyan-400"
+            >
+              <ArrowLeft size={16} />
+              Dashboard
+            </Link>
+          </div>
 
-            <p className="mt-2 text-gray-400">
-              Administra las certificaciones de tu portafolio.
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+                <span className="h-px w-7 bg-cyan-400" />
+                Administración
+              </div>
+
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                Mis certificaciones
+              </h1>
+
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-gray-400">
+                Gestiona tus certificaciones, instituciones y credenciales
+                profesionales.
+              </p>
+            </div>
+
+            <button
+              onClick={() => {
+                setSelectedCertification(null);
+                setShowForm(true);
+              }}
+              disabled={showForm}
+              className="flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-5 py-3 text-sm font-bold text-[#070b14] transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Plus size={18} />
+              Nueva certificación
+            </button>
+          </div>
+        </header>
+
+        {/* Statistics */}
+        <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-white/10 bg-[#111827] p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-sm text-gray-400">
+                Total certificaciones
+              </span>
+              <Award size={19} className="text-cyan-400" />
+            </div>
+
+            <p className="text-3xl font-bold">{certifications.length}</p>
+            <p className="mt-1 text-xs text-gray-500">
+              Registros en tu portafolio
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              setSelectedCertification(null);
-              setShowForm(true);
-            }}
-            disabled={showForm}
-            className="rounded-lg bg-blue-600 px-5 py-3 font-semibold transition hover:bg-blue-700 disabled:opacity-50"
-          >
-            Nueva certificación
-          </button>
-        </header>
+          <div className="rounded-2xl border border-white/10 bg-[#111827] p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-sm text-gray-400">
+                Instituciones
+              </span>
+              <Building2 size={19} className="text-violet-400" />
+            </div>
 
+            <p className="text-3xl font-bold">{institutions}</p>
+            <p className="mt-1 text-xs text-gray-500">
+              Entidades certificadoras
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#111827] p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-sm text-gray-400">
+                Credenciales disponibles
+              </span>
+              <ExternalLink size={19} className="text-emerald-400" />
+            </div>
+
+            <p className="text-3xl font-bold">{withCredential}</p>
+            <p className="mt-1 text-xs text-gray-500">
+              Certificaciones con enlace
+            </p>
+          </div>
+        </section>
+
+        {/* Form */}
         {showForm && (
-          <div className="mb-8">
+          <section className="mb-8">
             <CertificationForm
               key={selectedCertification?.id ?? "new-certification"}
               certification={selectedCertification ?? undefined}
@@ -105,104 +193,275 @@ export default function AdminCertifications() {
                 setSelectedCertification(null);
               }}
             />
+          </section>
+        )}
+
+        {/* List header */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold">Listado de certificaciones</h2>
+            <p className="mt-1 text-xs text-gray-500">
+              Registros almacenados en tu portafolio.
+            </p>
           </div>
-        )}
 
+          <button
+            onClick={loadCertifications}
+            disabled={loading}
+            className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-gray-400 transition hover:border-cyan-400/40 hover:text-cyan-400 disabled:opacity-50"
+          >
+            <RefreshCw
+              size={14}
+              className={loading ? "animate-spin" : ""}
+            />
+            Actualizar
+          </button>
+        </div>
+
+        {/* Loading */}
         {loading && (
-          <p className="text-gray-400">
-            Cargando certificaciones...
-          </p>
-        )}
-
-        {error && (
-          <p role="alert" className="text-red-400">
-            {error}
-          </p>
-        )}
-
-        {!loading && !error && certifications.length === 0 && (
-          <div className="rounded-xl border border-white/10 bg-[#111827] p-8 text-center">
-            <p className="text-gray-400">
-              Todavía no hay certificaciones registradas.
+          <div className="rounded-2xl border border-white/10 bg-[#111827] px-6 py-16 text-center">
+            <RefreshCw
+              size={28}
+              className="mx-auto mb-4 animate-spin text-cyan-400"
+            />
+            <p className="text-sm text-gray-400">
+              Cargando certificaciones...
             </p>
           </div>
         )}
 
-        {!loading && !error && certifications.length > 0 && (
-          <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#111827]">
-            <table className="w-full text-left">
-              <thead className="border-b border-white/10 text-sm text-gray-400">
-                <tr>
-                  <th className="px-6 py-4">Certificación</th>
-                  <th className="px-6 py-4">Institución</th>
-                  <th className="px-6 py-4">Fecha de emisión</th>
-                  <th className="px-6 py-4">Credencial</th>
-                  <th className="px-6 py-4">Acciones</th>
-                </tr>
-              </thead>
+        {/* Error */}
+        {!loading && error && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-500/20 bg-red-500/5 p-6 text-center"
+          >
+            <AlertCircle
+              size={28}
+              className="mx-auto mb-3 text-red-400"
+            />
+            <p className="text-sm text-red-400">{error}</p>
 
-              <tbody>
-                {certifications.map((certification) => (
-                  <tr
-                    key={certification.id}
-                    className="border-b border-white/5 last:border-0"
-                  >
-                    <td className="px-6 py-4 font-medium">
-                      {certification.title}
-                    </td>
-
-                    <td className="px-6 py-4 text-gray-400">
-                      {certification.institution}
-                    </td>
-
-                    <td className="px-6 py-4 text-gray-400">
-                      {new Date(
-                        certification.issueDate,
-                      ).toLocaleDateString("es-PE")}
-                    </td>
-
-                    <td className="px-6 py-4">
-                      {certification.credentialUrl ? (
-                        <a
-                          href={certification.credentialUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-400 hover:text-blue-300"
-                        >
-                          Ver credencial
-                        </a>
-                      ) : (
-                        <span className="text-gray-500">No disponible</span>
-                      )}
-                    </td>
-
-                    <td className="px-6 py-4">
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => {
-                            setSelectedCertification(certification);
-                            setShowForm(true);
-                          }}
-                          className="rounded-lg bg-blue-600/10 px-4 py-2 text-sm font-medium text-blue-400 transition hover:bg-blue-600/20"
-                        >
-                          Editar
-                        </button>
-
-                        <button
-                          onClick={() =>
-                            handleDeleteCertification(certification)
-                          }
-                          className="rounded-lg bg-red-600/10 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-600/20"
-                        >
-                          Eliminar
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <button
+              onClick={loadCertifications}
+              className="mt-4 rounded-lg border border-red-500/30 px-4 py-2 text-sm text-red-400 transition hover:bg-red-500/10"
+            >
+              Reintentar
+            </button>
           </div>
+        )}
+
+        {/* Empty */}
+        {!loading && !error && certifications.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-white/15 bg-[#111827]/60 px-6 py-16 text-center">
+            <GraduationCap
+              size={38}
+              className="mx-auto mb-4 text-gray-600"
+            />
+
+            <h3 className="font-semibold text-gray-300">
+              Todavía no hay certificaciones
+            </h3>
+
+            <p className="mt-2 text-sm text-gray-500">
+              Agrega tu primera certificación para mostrarla en tu portafolio.
+            </p>
+
+            <button
+              onClick={() => {
+                setSelectedCertification(null);
+                setShowForm(true);
+              }}
+              disabled={showForm}
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-bold text-[#070b14] transition hover:bg-cyan-400 disabled:opacity-50"
+            >
+              <Plus size={16} />
+              Agregar certificación
+            </button>
+          </div>
+        )}
+
+        {/* Desktop table */}
+        {!loading && !error && certifications.length > 0 && (
+          <>
+            <div className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#111827] md:block">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="border-b border-white/10 bg-white/[0.02] text-xs uppercase tracking-wider text-gray-500">
+                    <tr>
+                      <th className="px-6 py-5">Certificación</th>
+                      <th className="px-6 py-5">Institución</th>
+                      <th className="px-6 py-5">Fecha de emisión</th>
+                      <th className="px-6 py-5">Credencial</th>
+                      <th className="px-6 py-5 text-right">Acciones</th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-white/5">
+                    {certifications.map((certification) => (
+                      <tr
+                        key={certification.id}
+                        className="transition hover:bg-white/[0.02]"
+                      >
+                        <td className="px-6 py-5">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/10 bg-cyan-400/5">
+                              <Award
+                                size={19}
+                                className="text-cyan-400"
+                              />
+                            </div>
+
+                            <span className="font-semibold text-gray-200">
+                              {certification.title}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="px-6 py-5 text-sm text-gray-400">
+                          {certification.institution}
+                        </td>
+
+                        <td className="px-6 py-5 text-sm text-gray-400">
+                          <div className="flex items-center gap-2">
+                            <CalendarDays
+                              size={15}
+                              className="text-gray-500"
+                            />
+                            {new Date(
+                              certification.issueDate,
+                            ).toLocaleDateString("es-PE")}
+                          </div>
+                        </td>
+
+                        <td className="px-6 py-5">
+                          {certification.credentialUrl ? (
+                            <a
+                              href={certification.credentialUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 text-sm font-medium text-cyan-400 transition hover:text-cyan-300"
+                            >
+                              Ver credencial
+                              <ExternalLink size={14} />
+                            </a>
+                          ) : (
+                            <span className="text-xs text-gray-600">
+                              No disponible
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="px-6 py-5">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => {
+                                setSelectedCertification(certification);
+                                setShowForm(true);
+                              }}
+                              disabled={showForm}
+                              aria-label={`Editar ${certification.title}`}
+                              title="Editar"
+                              className="rounded-lg border border-white/10 p-2.5 text-gray-400 transition hover:border-cyan-400/30 hover:bg-cyan-400/10 hover:text-cyan-400 disabled:opacity-40"
+                            >
+                              <Pencil size={16} />
+                            </button>
+
+                            <button
+                              onClick={() =>
+                                handleDeleteCertification(certification)
+                              }
+                              aria-label={`Eliminar ${certification.title}`}
+                              title="Eliminar"
+                              className="rounded-lg border border-white/10 p-2.5 text-gray-400 transition hover:border-red-400/30 hover:bg-red-400/10 hover:text-red-400"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Mobile cards */}
+            <div className="grid grid-cols-1 gap-4 md:hidden">
+              {certifications.map((certification) => (
+                <article
+                  key={certification.id}
+                  className="rounded-2xl border border-white/10 bg-[#111827] p-5"
+                >
+                  <div className="mb-4 flex items-start gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/10 bg-cyan-400/5">
+                      <Award size={21} className="text-cyan-400" />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold leading-snug text-white">
+                        {certification.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-gray-400">
+                        {certification.institution}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mb-4 flex items-center gap-2 text-xs text-gray-500">
+                    <CalendarDays size={14} />
+                    Emitida el{" "}
+                    {new Date(
+                      certification.issueDate,
+                    ).toLocaleDateString("es-PE")}
+                  </div>
+
+                  <div className="mb-4 border-t border-white/5 pt-3">
+                    {certification.credentialUrl ? (
+                      <a
+                        href={certification.credentialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-sm font-medium text-cyan-400 hover:text-cyan-300"
+                      >
+                        Ver credencial
+                        <ExternalLink size={14} />
+                      </a>
+                    ) : (
+                      <span className="text-xs text-gray-600">
+                        Sin enlace de credencial
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => {
+                        setSelectedCertification(certification);
+                        setShowForm(true);
+                      }}
+                      disabled={showForm}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 py-2.5 text-sm font-medium text-gray-300 transition hover:border-cyan-400/30 hover:text-cyan-400 disabled:opacity-40"
+                    >
+                      <Pencil size={15} />
+                      Editar
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        handleDeleteCertification(certification)
+                      }
+                      className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 py-2.5 text-sm font-medium text-gray-300 transition hover:border-red-400/30 hover:text-red-400"
+                    >
+                      <Trash2 size={15} />
+                      Eliminar
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </main>
